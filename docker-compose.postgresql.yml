@@ -4,10 +4,8 @@ services:
   postgres:
     image: postgres:18
     restart: unless-stopped
-    environment:
-      POSTGRES_USER: "lubelogger"
-      POSTGRES_PASSWORD: "lubepass"
-      POSTGRES_DB: "lubelogger"
+    env_file:
+      - .env
     volumes:
       - postgres:/var/lib/postgresql/
       - /etc/localtime:/etc/localtime:ro
@@ -15,17 +13,21 @@ services:
   app:
     image: ghcr.io/hargata/lubelogger:latest
     restart: unless-stopped
-    environment:
-      POSTGRES_CONNECTION: "Host=postgres:5432;Username=lubelogger;Password=lubepass;Database=lubelogger;"
+    env_file:
+      - .env
     # volumes used to keep data persistent
     volumes:
       - data:/App/data
-      - keys:/root/.aspnet/DataProtection-Keys
-    # expose port and/or use serving via traefik
-    ports:
-      - 8080:8080
+      - keys:/home/appuser/.aspnet/DataProtection-Keys
+    networks:
+      - default
+      - proxy_network
 
 volumes:
   data:
   keys:
   postgres:
+
+networks:
+  proxy_network:
+    external: true

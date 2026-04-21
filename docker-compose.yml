@@ -8,10 +8,14 @@ services:
     stop_grace_period: 30s
     volumes:
       - ./data:/App/data
-      - ./keys:/root/.aspnet/DataProtection-Keys
-    ports:
-      - 8080:8080
+      - ./keys:/home/appuser/.aspnet/DataProtection-Keys
+    networks:
+      - proxy_network
 
 volumes:
   data:
   keys:
+
+networks:
+  proxy_network:
+    external: true
