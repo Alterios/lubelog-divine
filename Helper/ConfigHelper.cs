@@ -28,6 +28,7 @@ namespace CarCareTracker.Helper
         string GetLogoUrl();
         string GetSmallLogoUrl();
         string GetServerLanguage();
+        string GetServerTheme();
         bool GetServerDisabledRegistration();
         bool GetServerEnableShopSupplies();
         bool GetServerAuthEnabled();
@@ -38,6 +39,7 @@ namespace CarCareTracker.Helper
         bool DeleteUserConfig(int userId);
         bool GetInvariantApi();
         bool GetWebSocketEnabled();
+        bool GetResizeThumbnailEnabled();
         bool GetServerOpenRegistration();
         string GetDefaultReminderEmail();
         int GetAuthCookieLifeSpan();
@@ -80,6 +82,10 @@ namespace CarCareTracker.Helper
         public bool GetWebSocketEnabled()
         {
             return CheckBool(CheckString("LUBELOGGER_WEB_SOCKET"));
+        }
+        public bool GetResizeThumbnailEnabled()
+        {
+            return CheckBool(CheckString("LUBELOGGER_RESIZE_THUMBNAIL"));
         }
         public string GetMOTD()
         {
@@ -208,6 +214,11 @@ namespace CarCareTracker.Helper
             var serverLanguage = CheckString(nameof(UserConfig.UserLanguage), "en_US");
             return serverLanguage;
         }
+        public string GetServerTheme()
+        {
+            var serverTheme = CheckString(nameof(UserConfig.UserTheme));
+            return serverTheme;
+        }
         public bool GetServerDisabledRegistration()
         {
             var registrationDisabled = CheckBool(CheckString(nameof(ServerConfig.DisableRegistration)));
@@ -273,6 +284,10 @@ namespace CarCareTracker.Helper
             if (serverConfig.WebSocketEnabled.HasValue && !serverConfig.WebSocketEnabled.Value)
             {
                 serverConfig.WebSocketEnabled = null;
+            }
+            if (serverConfig.ResizeThumbnail.HasValue && !serverConfig.ResizeThumbnail.Value)
+            {
+                serverConfig.ResizeThumbnail = null;
             }
             if (string.IsNullOrWhiteSpace(serverConfig.SMTPConfig?.EmailServer ?? string.Empty))
             {
@@ -463,6 +478,7 @@ namespace CarCareTracker.Helper
                 PreferredGasUnit = CheckString(nameof(UserConfig.PreferredGasUnit)),
                 UseUnitForFuelCost = CheckBool(CheckString(nameof(UserConfig.UseUnitForFuelCost))),
                 UserLanguage = CheckString(nameof(UserConfig.UserLanguage), "en_US"),
+                UserTheme = CheckString(nameof(UserConfig.UserTheme)),
                 HideSoldVehicles = CheckBool(CheckString(nameof(UserConfig.HideSoldVehicles))),
                 EnableShopSupplies = CheckBool(CheckString(nameof(UserConfig.EnableShopSupplies))),
                 ShowCalendar = CheckBool(CheckString(nameof(UserConfig.ShowCalendar))),
@@ -474,7 +490,9 @@ namespace CarCareTracker.Helper
                 ShowVehicleThumbnail = CheckBool(CheckString(nameof(UserConfig.ShowVehicleThumbnail))),
                 ShowSearch = CheckBool(CheckString(nameof(UserConfig.ShowSearch))),
                 DisableAutoZoom = CheckBool(CheckString(nameof(UserConfig.DisableAutoZoom))),
-                UseGridInMobile = CheckBool(CheckString(nameof(UserConfig.UseGridInMobile)))
+                EnablePersistentDialog = CheckBool(CheckString(nameof(UserConfig.EnablePersistentDialog))),
+                UseGridInMobile = CheckBool(CheckString(nameof(UserConfig.UseGridInMobile))),
+                EnableNotesColumnWrap = CheckBool(CheckString(nameof(UserConfig.EnableNotesColumnWrap)))
             };
             int userId = 0;
             if (user != null)

@@ -117,6 +117,14 @@ namespace CarCareTracker.Controllers
             {
                 return Json(OperationResponse.Failed("Access Denied"));
             }
+            if (reminderRecord.Id != default)
+            {
+                var existingRecord = _reminderRecordDataAccess.GetReminderRecordById(reminderRecord.Id);
+                if (!_userLogic.UserCanEditVehicle(GetUserID(), existingRecord.VehicleId, HouseholdPermission.Edit))
+                {
+                    return Json(OperationResponse.Failed("Access Denied"));
+                }
+            }
             var result = _reminderRecordDataAccess.SaveReminderRecordToVehicle(reminderRecord.ToReminderRecord());
             if (result)
             {
@@ -125,16 +133,18 @@ namespace CarCareTracker.Controllers
             return Json(OperationResponse.Conditional(result, string.Empty, StaticHelper.GenericErrorMessage));
         }
         [HttpPost]
-        public IActionResult GetAddReminderRecordPartialView(ReminderRecordInput? reminderModel)
+        public IActionResult GetAddReminderRecordPartialView(ReminderRecordInputViewModel? reminderModel)
         {
-            if (reminderModel is not null)
+            if (reminderModel is null)
             {
-                return PartialView("Reminder/_ReminderRecordModal", reminderModel);
+                reminderModel = new ReminderRecordInputViewModel();
             }
-            else
+            if (reminderModel.VehicleId != default)
             {
-                return PartialView("Reminder/_ReminderRecordModal", new ReminderRecordInput());
+                var vehicleData = _dataAccess.GetVehicleById(reminderModel.VehicleId);
+                reminderModel.UseHours = vehicleData.UseHours;
             }
+            return PartialView("Reminder/_ReminderRecordModal", reminderModel);
         }
         [HttpGet]
         public IActionResult GetReminderRecordForEditById(int reminderRecordId)
@@ -143,10 +153,12 @@ namespace CarCareTracker.Controllers
             //security check.
             if (!_userLogic.UserCanEditVehicle(GetUserID(), result.VehicleId, HouseholdPermission.View))
             {
-                return Redirect("/Error/Unauthorized");
+                return Forbid();
             }
+            var vehicleData = _dataAccess.GetVehicleById(result.VehicleId);
+            var vehicleUseHours = vehicleData.UseHours;
             //convert to Input object.
-            var convertedResult = new ReminderRecordInput
+            var convertedResult = new ReminderRecordInputViewModel
             {
                 Id = result.Id,
                 Date = result.Date.ToShortDateString(),
@@ -164,7 +176,8 @@ namespace CarCareTracker.Controllers
                 CustomMileageInterval = result.CustomMileageInterval,
                 CustomMonthInterval = result.CustomMonthInterval,
                 CustomMonthIntervalUnit = result.CustomMonthIntervalUnit,
-                Tags = result.Tags
+                Tags = result.Tags,
+                UseHours = vehicleUseHours
             };
             return PartialView("Reminder/_ReminderRecordModal", convertedResult);
         }

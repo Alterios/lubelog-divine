@@ -40,7 +40,7 @@ namespace CarCareTracker.Middleware
                 var userIdentity = new List<Claim>
                 {
                     new(ClaimTypes.Name, "admin"),
-                    new(ClaimTypes.NameIdentifier, "-1"),
+                    new(ClaimTypes.NameIdentifier, (-1).ToString()),
                     new(ClaimTypes.Role, nameof(UserData.IsRootUser))
                 };
                 appIdentity.AddClaims(userIdentity);
@@ -153,7 +153,7 @@ namespace CarCareTracker.Middleware
                         return AuthenticateResult.Fail("Corrupted credentials");
                     }
                 } 
-                else if (!string.IsNullOrWhiteSpace(apikey_header) && _httpContext.HttpContext != null && (_httpContext.HttpContext.Request.Path.StartsWithSegments("/api") || _httpContext.HttpContext.Request.Path.StartsWithSegments("/kiosk")))
+                else if (!string.IsNullOrWhiteSpace(apikey_header) && _httpContext.HttpContext != null && StaticHelper.GetPathAllowAPIKeyAuth(_httpContext.HttpContext.Request.Path))
                 {
                     //only do API Key Auth for API methods
                     var userData = _loginLogic.ValidateAPIKey(apikey_header);
@@ -212,7 +212,7 @@ namespace CarCareTracker.Middleware
                     return Task.CompletedTask;
                 }
             }
-            Response.Redirect("/Error/Unauthorized");
+            Response.Redirect("/Error/403");
             return Task.CompletedTask;
         }
     }
