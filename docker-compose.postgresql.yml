@@ -11,21 +11,19 @@ services:
       - /etc/localtime:/etc/localtime:ro
 
   app:
-    image: ghcr.io/hargata/lubelogger:latest
+    build: .
     restart: unless-stopped
     env_file:
       - .env
     # volumes used to keep data persistent
     volumes:
-      - data:/App/data
-      - keys:/home/appuser/.aspnet/DataProtection-Keys
+      - ./data:/App/data
+      - ./keys:/home/appuser/.aspnet/DataProtection-Keys
     networks:
       - default
       - proxy_network
 
 volumes:
-  data:
-  keys:
   postgres:
 
 networks:
