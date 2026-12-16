@@ -1,0 +1,9 @@
+.git
+.env
+data/
+keys/
+keys_bak/
+bin/
+obj/
+user.json
+*.bak
