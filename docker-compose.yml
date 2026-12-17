@@ -1,11 +1,12 @@
 ---
 # Divine office setup (Dec 2026). LubeLogger's built-in database (data/cartracker.db),
 # which is what Hetzner actually used. docker-compose.postgresql.yml is kept for a later move to Postgres.
-# Laptop-only port for now; the Cloudflare tunnel network is added later.
+# Laptop port 127.0.0.1:8090 + the cloudflare-tunnel network (cloudflared reaches http://lubelogger:8080).
 services:
   app:
     build: .
     image: lubelogger-divine:local
+    container_name: lubelogger
     restart: unless-stopped
     stop_grace_period: 30s
     environment:
@@ -17,3 +18,10 @@ services:
     volumes:
       - ./data:/App/data
       - ./keys:/home/ubuntu/.aspnet/DataProtection-Keys
+    networks:
+      - default
+      - cloudflare-tunnel
+
+networks:
+  cloudflare-tunnel:
+    external: true
